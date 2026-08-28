@@ -1,6 +1,7 @@
 import os
 import logging
 from openai import OpenAI
+from groq import Groq
 import requests
 import datetime
 import json
@@ -58,6 +59,7 @@ client = OpenAI(
     base_url="https://api.groq.com/openai/v1",
     api_key=GROQ_API_KEY
 )
+# client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 def build_weather_url(latitude=7.304842, longitude=5.132314):
     return f"https://api.open-meteo.com/v1/forecast?latitude={latitude}&longitude={longitude}&hourly=temperature_2m,weather_code,precipitation&timezone=auto&past_days=0&forecast_days=1"
@@ -130,7 +132,7 @@ def analyze_data(data, city_name):
 
     """
     response = client.chat.completions.create(
-        model="llama-3.3-70b-versatile",
+        model="openai/gpt-oss-20b",
         messages=[{"role":"user", 'content':prompt}],
         temperature=0.3
     )
