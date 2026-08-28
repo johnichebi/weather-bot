@@ -10,6 +10,8 @@ from telegram.ext import (
     Application, CommandHandler, MessageHandler,
     CallbackQueryHandler, ContextTypes, filters, ConversationHandler
 )
+from telegram.request import HTTPXRequest
+from telegram.error import TimedOut
 
 LOCAL_TZ = pytz.timezone("Africa/Lagos")
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
@@ -68,7 +70,7 @@ def get_weather(latitude, longitude):
 # data = get_weather()
 
 def analyze_data(data, city_name):
-    prompt= f"""You are a professional meteorologist and weather communicator. Analyze the following Open-Meteo forecast data and deliver a concise, human-friendly daily weather briefing.
+    prompt= f"""You are a professional meteorologist and weather communicator. Analyze the following Open-Meteo forecast data and deliver a short, concise, daily weather briefing.
 
     ### LOCATION CONTEXT
     - Location: {city_name}
@@ -100,9 +102,9 @@ def analyze_data(data, city_name):
     - Morning conditions
     - Afternoon conditions  
     - Evening conditions
-    - Any weather warnings or advisories
+    - Any weather warnings or advisories (Not compulsory)
 
-    5. **Give Practical Advice**: What should someone wear? Carry an umbrella? Best time for outdoor activities?
+    5. **Give Practical Advice**: Carry an umbrella? Best time for outdoor activities?...
 
     ### OUTPUT FORMAT
     Return ONLY a JSON object with this exact structure:
@@ -307,7 +309,8 @@ async def weather_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         )
 
 def main():
-    application = Application.builder().token(TELEGRAM_TOKEN).build()
+    request_config = HTTPXRequest(connect_timeout=20, read_timeout=20)
+    application = Application.builder().token(TELEGRAM_TOKEN).request(request_config).build()
     conv_handler = ConversationHandler(
         entry_points=[CommandHandler("start", start_command)],
         states={
@@ -328,10 +331,10 @@ def main():
     )
     
     print("Bot running...")
-    application.run_polling()
+    try:
+        application.run_polling()
+    except TimedOut:
+        print("TimeOut Error")
 
 if __name__ == "__main__":
     main()
-
-# Latitude= 7.304842
-# Longitude= 5.132314
