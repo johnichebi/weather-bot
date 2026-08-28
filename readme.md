@@ -1,6 +1,3 @@
-Yep. For this one I'd keep the README simple and human, like the previous one:
-
-````markdown
 # Weather Bot
 
 A Telegram weather bot that gives users daily weather updates based on their location.
@@ -64,12 +61,3 @@ Users can also subscribe to receive weather updates for their saved location.
 API keys and other private information should be stored in environment variables and should never be committed to the repository.
 
 This is a personal project built to experiment with Telegram bots, APIs, weather data, and AI-powered data analysis.
-
-```
-
-**But there's one big thing before you push this one.**
-
-Your `bot.py`, `negro.py`, and `subscribers.json` currently contain sensitive information. In particular, `bot.py` has your **Telegram bot token and Groq API key hard-coded**, and `subscribers.json` contains Telegram chat IDs.
-
-I'd fix those before doing `git add .`. Also, since those API credentials have already been exposed, **regenerate them** rather than simply moving the existing values into `.env`.
-```
